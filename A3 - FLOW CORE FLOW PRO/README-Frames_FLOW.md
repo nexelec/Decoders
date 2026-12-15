@@ -2,7 +2,7 @@
 # FLOW CORE / FLOW PRO — Frame Decoding Reference (LoRaWAN Uplink 0x01–0x07)
 
 This document details the **uplink frame structures** of FLOW for LoRaWAN operation, plus the downlink command set.  
-Reference: technical guide **D1183C — revision C** (draft of October 2026) and decoder `decoderFlow.js` **1.1.0**. Downlinks can be built with `encoderFlow.js`; uplink and downlink examples are listed in [README-Examples_FLOW.md](README-Examples_FLOW.md).
+Reference: technical guide **D1183C — revision C** (draft of October 2026) and decoder `decoderFlow.js` **1.2.0**. Downlinks can be built with `encoderFlow.js`; uplink and downlink examples are listed in [README-Examples_FLOW.md](README-Examples_FLOW.md).
 
 ---
 
@@ -16,18 +16,18 @@ Reference: technical guide **D1183C — revision C** (draft of October 2026) and
 
 ---
 
-## 2. Frame 0x01 — Periodic Data (version 1)
+## 2. Frame 0x01 — Periodic Data (version 2)
 
 | Offset | Size (bit) | Field | Description | Range | Scale | Unit |
 |--------:|-----------:|-------|-------------|-------|-------|------|
 | 0 | 8 | Product Type | 0xD2 / 0xD6 | — | — | — |
 | 8 | 4 | Message Type | 0x01 | — | — | — |
-| 12 | 4 | Version | 1 | — | — | — |
+| 12 | 4 | Version | 2 | — | — | — |
 | 16 | 10 | Ambient Temperature | Temperature used for regulation, 30 °C offset | 0–1000<br>1023 : Error | 0.1 | °C |
 | 26 | 6 | Setpoint Temperature | Target temperature, 0.5 °C step | 0–62<br>63 : Error | 0.5 | °C |
 | 32 | 2 | Ambient Temperature Source | 0 = internal sensor, 1 = NODE One probe, 2–3 = RFU | — | — | — |
 | 34 | 10 | Internal Sensor Temperature | Always the head's own sensor, 30 °C offset | 0–1000<br>1023 : Error | 0.1 | °C |
-| 44 | 3 | Setpoint Change Source | 0 = none, 1 = schedule, 2 = wheel, 3 = NFC, 4 = downlink, 5 = clock not set (degraded, forced 19.5 °C), 6–7 = RFU | — | — | — |
+| 44 | 3 | Setpoint Change Source | 0 = none, 1 = schedule, 2 = wheel, 3 = NFC, 4 = downlink, 5 = clock not set (degraded, forced 19.5 °C), 6 = offline mode (offline setpoint applied, version 2 only), 7 = RFU | — | — | — |
 | 47 | 13 | Motor Position | Instantaneous motor position, 0 = fully retracted | 0–7000<br>8191 : Error | 1 | µm |
 | 60 | 7 | Valve Opening | Valve opening percentage | 0–100 | 1 | % |
 | 67 | 4 | Regulation Mode | 0 = regulation OFF, 1 = continuous (schedule off or setpoint forced), 2 = Comfort, 3 = Eco, 4 = Frost protection, 5 = Extended absence, 6 = BOOST, 7 = Open window, 8 = Low battery, 9–15 = RFU | — | — | — |
@@ -40,7 +40,7 @@ Version 0 keeps offsets 0–43 identical, then replaces the *Regulation mode* fi
 | 47 | 1 | Open Window Active | 0 = false, 1 = true |
 | 48 | 1 | Frost Protection Active | 0 = false, 1 = true |
 
-Both versions are handled by `decoderFlow.js`. In version 1, the open-window and frost-protection states are no longer transmitted as flags: they are given by the *Regulation Mode* field (7 = open window, 4 = frost protection).
+Version 2 has the same layout as version 1; only the *Setpoint Change Source* field gains the value 6 (offline mode). All three versions are handled by `decoderFlow.js`. In version 1, the open-window and frost-protection states are no longer transmitted as flags: they are given by the *Regulation Mode* field (7 = open window, 4 = frost protection).
 
 ---
 
@@ -50,7 +50,7 @@ Both versions are handled by `decoderFlow.js`. In version 1, the open-window and
 |--------:|-----------:|-------|-------------|-------|-------|------|
 | 0 | 8 | Product Type | 0xD2 / 0xD6 | — | — | — |
 | 8 | 4 | Message Type | 0x02 | — | — | — |
-| 12 | 4 | Version | 1 | — | — | — |
+| 12 | 4 | Version | 2 | — | — | — |
 | 16 | 8 | HW Version | Hardware version | 0–250 | — | — |
 | 24 | 8 | SW Version | Software version | 0–250 | — | — |
 | 32 | 10 | Battery Voltage Slot 1 | Voltage of battery slot 1 | 0–1000<br>1021 : No battery<br>1022 : Reserved<br>1023 : Error | 5 | mV |
@@ -58,8 +58,8 @@ Both versions are handled by `decoderFlow.js`. In version 1, the open-window and
 | 52 | 2 | Battery Level | 0 = High (>50 %), 1 = Reserved, 2 = Low, 3 = Critical (<1 %) | — | — | — |
 | 54 | 1 | Global Product Status | 0 = head functional, 1 = head faulty | — | — | — |
 | 55 | 2 | Anti-Tear Status | 0 = base not detected, 1 = base detected, 2 = head just removed, 3 = head just installed | — | — | — |
-| 57 | 3 | Motor Calibration Status | 0 = success, 1 = failure, 2 = not performed (head not on base), 3 = cleared after removal, 4 = reserved | — | — | — |
-| 60 | 13 | Motor Stroke | Calibrated motor travel | 0–7000<br>8191 : Error | 1 | µm |
+| 57 | 3 | Motor Calibration Status | 0 = success, 1 = failure, 2 = not performed (head not on base), 3 = cleared after removal, 4 = non concordant strokes (valve stays calibrated, F1 shown), 5–7 = reserved | — | — | — |
+| 60 | 13 | Motor Stroke | Motor travel kept by the last successful calibration | 0–7000<br>8191 : Error (calibration not successful) | 1 | µm |
 | 73 | 10 | Activation Time Counter | Cumulated activation time | 0–1000<br>1023 : Error | 1 | months |
 | 83 | 24 | Date | Product date, in minutes since 01/01/2026 | 0–16777215 | 1 | min |
 | 107 | 1 | NODE One Interconnection | 0 = no NODE One paired, 1 = NODE One paired | — | — | — |
@@ -67,12 +67,13 @@ Both versions are handled by `decoderFlow.js`. In version 1, the open-window and
 
 ### Version history
 
-| Bits | Version 1 | Version 0 |
-|---|---|---|
-| 0 … 107 | Present | Present, identical to V1 |
-| 108 … 115 | Present | Absent |
+| Bits | Version 2 | Version 1 | Version 0 |
+|---|---|---|---|
+| 0 … 107 | Present, identical to V1 (except the value below) | Present | Present, identical to V1 |
+| 57 … 59 | Motor Calibration Status: value 4 added | Values 0 to 3 | Values 0 to 3 |
+| 108 … 115 | Present | Present | Absent |
 
-> `decoderFlow.js` 1.1.0 outputs the bootloader version as `bootloaderVersion` (raw value, version 1 only).
+> `decoderFlow.js` 1.1.0 outputs the bootloader version as `bootloaderVersion` (raw value, versions 1 and 2).
 
 ---
 
@@ -95,13 +96,13 @@ Transmitted only when a NODE One probe is paired with the head.
 
 ---
 
-## 5. Frame 0x04 — Product Configuration (version 3)
+## 5. Frame 0x04 — Product Configuration (version 4)
 
 | Offset | Size (bit) | Field | Description | Range | Scale | Unit |
 |--------:|-----------:|-------|-------------|-------|-------|------|
 | 0 | 8 | Product Type | 0xD2 / 0xD6 | — | — | — |
 | 8 | 4 | Message Type | 0x04 | — | — | — |
-| 12 | 4 | Version | 3 | — | — | — |
+| 12 | 4 | Version | 4 | — | — | — |
 | 16 | 3 | Reconfiguration Source | 0 = NFC, 1 = application downlink, 2 = product startup, 3–4 = reserved, 5 = periodic (7 days), 6 = manual action, 7 = reserved | — | — | — |
 | 19 | 2 | Reconfiguration Status | 0 = total success, 1 = partial success, 2 = total failure, 3 = reserved | — | — | — |
 | 21 | 3 | Periodic Period — Regulation ON | Periodic frame interval while regulating | 1–6 | 10 | min |
@@ -141,18 +142,23 @@ Transmitted only when a NODE One probe is paired with the head.
 | 198 | 1 | LoRaWAN FUOTA Mode | 0 = FUOTA inactive, 1 = FUOTA active | — | — | — |
 | 199 | 1 | Setpoint Display Orientation | 0 = horizontal mode, 1 = vertical mode (matches the valve mounting orientation) | — | — | — |
 | 200 | 1 | LoRaWAN FUOTA Scheduling | 0 = no request pending, 1 = deferred FUOTA activation scheduled (downlink `0x9B`) | — | — | — |
+| 201 | 1 | Automatic Offline Mode | 0 = disabled, 1 = offline setpoint applied when the LoRaWAN network is lost | — | — | — |
+| 202 | 6 | Offline Setpoint | Setpoint applied in offline mode, 0.5 °C step | 0–62<br>63 : Error | 0.5 | °C |
 
 ### Version history
 
-| Bits | Version 3 | Version 2 | Version 1 |
-|---|---|---|---|
-| 0 … 182 | Present | Present | Present, identical to V2 |
-| 183 … 197 | Present | Added in V2 | Absent |
-| 198 … 200 | Added in V3 | Absent | Absent |
+| Bits | Version 4 | Version 3 | Version 2 | Version 1 |
+|---|---|---|---|---|
+| 0 … 182 | Present | Present | Present | Present, identical to V2 |
+| 183 … 197 | Present | Present | Added in V2 | Absent |
+| 198 … 200 | Present | Added in V3 | Absent | Absent |
+| 201 … 207 | Added in V4 | Absent | Absent | Absent |
 
 Version 3 keeps the whole version 2 structure (same order, format and meaning) and only adds bits 198 (FUOTA mode), 199 (setpoint display orientation) and 200 (FUOTA scheduling). Bit 200 was added later: the first version 3 frames are 25 bytes long and stop at bit 199.
 
-> `decoderFlow.js` 1.1.0 implements configuration versions **0, 1, 2 and 3**. Version 3 outputs the new fields as `enableFuota`, `setpointDisplayOrientation` and `isFuotaPending`; `isFuotaPending` is only output when the frame carries bit 200 (26 bytes).
+Version 4 (26 bytes) keeps the whole version 3 structure and adds bits 201 (automatic offline mode) and 202–207 (offline setpoint).
+
+> `decoderFlow.js` 1.2.0 implements configuration versions **0 to 4**. Version 4 outputs the new fields as `enableOfflineMode` and `offlineTemperature`. Version 3 outputs the new fields as `enableFuota`, `setpointDisplayOrientation` and `isFuotaPending`; `isFuotaPending` is only output when the frame carries bit 200 (26 bytes).
 
 ---
 
@@ -234,7 +240,7 @@ Downlink layout: header **0x55**, then one or more `Command ID + DATA` pairs, se
 ## 8. Notes
 
 - Daily profile slot values are the same enumeration in uplink frames 0x05–0x07 and in downlink commands 0x83–0x85.
-- Error codes displayed on the product: **F1** calibration failure, **F2** head not mounted on its base, **F4** date/time not set (schedules disabled, 19.5 °C fallback).
+- Error codes displayed on the product: **F1** calibration failure or non concordant strokes, **F2** head not mounted on its base, **F4** date/time not set (schedules disabled, 19.5 °C fallback).
 - Fields may vary slightly by firmware revision; check the frame version nibble before decoding.
 
 ---
