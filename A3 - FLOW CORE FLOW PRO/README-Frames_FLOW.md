@@ -2,7 +2,7 @@
 # FLOW CORE / FLOW PRO — Frame Decoding Reference (LoRaWAN Uplink 0x01–0x07)
 
 This document details the **uplink frame structures** of FLOW for LoRaWAN operation, plus the downlink command set.  
-Reference: technical guide **D1183C — revision C** (draft of October 2026) and decoder `decoderFlow.js` **1.1.0**. Downlinks can be built with `encoderFlow.js`; uplink and downlink examples are listed in [README-Examples_FLOW.md](README-Examples_FLOW.md).
+Reference: technical guide **D1183C — revision C** (draft of October 2026) and decoder `decoderFlow.js` **1.2.0**. Downlinks can be built with `encoderFlow.js`; uplink and downlink examples are listed in [README-Examples_FLOW.md](README-Examples_FLOW.md).
 
 ---
 
@@ -58,8 +58,8 @@ Both versions are handled by `decoderFlow.js`. In version 1, the open-window and
 | 52 | 2 | Battery Level | 0 = High (>50 %), 1 = Reserved, 2 = Low, 3 = Critical (<1 %) | — | — | — |
 | 54 | 1 | Global Product Status | 0 = head functional, 1 = head faulty | — | — | — |
 | 55 | 2 | Anti-Tear Status | 0 = base not detected, 1 = base detected, 2 = head just removed, 3 = head just installed | — | — | — |
-| 57 | 3 | Motor Calibration Status | 0 = success, 1 = failure, 2 = not performed (head not on base), 3 = cleared after removal, 4 = reserved | — | — | — |
-| 60 | 13 | Motor Stroke | Calibrated motor travel | 0–7000<br>8191 : Error | 1 | µm |
+| 57 | 3 | Motor Calibration Status | 0 = success, 1 = failure, 2 = not performed (head not on base), 3 = cleared after removal, 4 = non concordant strokes (valve stays calibrated, F1 shown), 5–7 = reserved | — | — | — |
+| 60 | 13 | Motor Stroke | Motor travel kept by the last successful calibration | 0–7000<br>8191 : Error (calibration not successful) | 1 | µm |
 | 73 | 10 | Activation Time Counter | Cumulated activation time | 0–1000<br>1023 : Error | 1 | months |
 | 83 | 24 | Date | Product date, in minutes since 01/01/2026 | 0–16777215 | 1 | min |
 | 107 | 1 | NODE One Interconnection | 0 = no NODE One paired, 1 = NODE One paired | — | — | — |
@@ -234,7 +234,7 @@ Downlink layout: header **0x55**, then one or more `Command ID + DATA` pairs, se
 ## 8. Notes
 
 - Daily profile slot values are the same enumeration in uplink frames 0x05–0x07 and in downlink commands 0x83–0x85.
-- Error codes displayed on the product: **F1** calibration failure, **F2** head not mounted on its base, **F4** date/time not set (schedules disabled, 19.5 °C fallback).
+- Error codes displayed on the product: **F1** calibration failure or non concordant strokes, **F2** head not mounted on its base, **F4** date/time not set (schedules disabled, 19.5 °C fallback).
 - Fields may vary slightly by firmware revision; check the frame version nibble before decoding.
 
 ---

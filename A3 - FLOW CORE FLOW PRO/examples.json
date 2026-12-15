@@ -467,6 +467,44 @@
   },
   {
     "type": "uplink",
+    "description": "S5 — Product status — FLOW CORE, firmware 1.8, calibration with non concordant strokes (state 4, stroke 8191)",
+    "input": {
+      "bytes": [210, 33, 3, 18, 157, 167, 64, 207, 255, 128, 224, 190, 203, 208, 160],
+      "fPort": 56,
+      "recvTime": "2026-10-20T10:00:00.000+02:00"
+    },
+    "output": {
+      "data": {
+        "typeOfProduct": "FLOW CORE",
+        "typeOfMessage": "Product Status",
+        "versionOfMessage": 1,
+        "hardwareVersion": 3,
+        "softwareVersion": 18,
+        "batteryVoltageSlot1": {
+          "value": 3150,
+          "unit": "mV"
+        },
+        "batteryVoltageSlot2": {
+          "value": 3140,
+          "unit": "mV"
+        },
+        "batteryLevel": "high",
+        "statusProduct": "ok",
+        "statusAntiTear": "detected",
+        "statusMotorCalibration": "non concordant strokes",
+        "motorStrokeDistance": "Error",
+        "timeActivation": {
+          "value": 7,
+          "unit": "month"
+        },
+        "productDate": "29/09/2026 08:30",
+        "isD2Dactive": 1,
+        "bootloaderVersion": 10
+      }
+    }
+  },
+  {
+    "type": "uplink",
     "description": "N1 — NODE One status — FLOW CORE with a paired NODE One probe, good radio link",
     "input": {
       "bytes": [210, 48, 1, 226, 64, 68, 177, 28, 156],

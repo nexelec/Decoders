@@ -20,6 +20,10 @@ Changes that alter the output of a decoder are marked **⚠ Output change** belo
 
 ## A3 — FLOW CORE / FLOW PRO
 
+### `decoderFlow.js` 1.2.0 — 2026-12-15
+- Product status frame: `statusMotorCalibration` value 4 is decoded as `"non concordant strokes"` (firmware 1.8: the calibration sequence failed with at least two successful strokes that do not match; the valve stays calibrated on the longest one and error F1 is shown). `motorStrokeDistance` is then `"Error"` (8191). The value was not decoded before (field missing from the output). Values 5 to 7 remain reserved.
+- New example S5 (status v1, calibration state 4) in `examples.json` and `README-Examples_FLOW.md`.
+
 ### Examples — 2026-10-20
 - `examples_FLOW.json` replaced by `examples.json` in the LoRa Alliance format (TS013-1.0.0 §6.2.1 "Payload Examples"): each entry is `{ "type": "uplink", "description", "input": { "bytes", "fPort", "recvTime" }, "output" }`, the payload given as a byte array and `output` being the exact `decodeUplink` result. Same 21 frames, no decoder change.
 - New downlink examples for `encoderFlow.js` in the same file: 19 `downlink-encode` (`input.data` → `output.bytes`, `fPort`, `warnings`, `errors`) and 10 `downlink-decode` (`input.bytes` → `output.data`), including rounding warnings and error cases. No encoder change.

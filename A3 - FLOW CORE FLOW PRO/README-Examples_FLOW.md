@@ -2,7 +2,7 @@
 
 Examples for the codec of FLOW CORE / FLOW PRO, in the format of the LoRa Alliance *Payload Codec API* specification (TS013-1.0.0, §6.2.1 "Payload Examples"):
 
-- **uplink**: frames decoded by `decodeUplink` (`decoderFlow.js` **1.1.0**), every frame type and version;
+- **uplink**: frames decoded by `decodeUplink` (`decoderFlow.js` **1.2.0**), every frame type and version;
 - **downlink-encode**: commands encoded by `encodeDownlink` (`encoderFlow.js` **1.1.0**);
 - **downlink-decode**: downlink frames read back by `decodeDownlink` (`encoderFlow.js` **1.1.0**).
 
@@ -33,6 +33,7 @@ All frames use **FPort 56**. The machine-readable list is [`examples.json`](exam
 | S2 | 0x02 | 0 | FLOW PRO | `D620030C93A4C93A8C01C0E001A0` | FLOW PRO, low battery, head just removed from its base (calibration cleared) |
 | S3 | 0x02 | 0 | FLOW CORE | `D220030C9C3FD08A8C00402A7380` | FLOW CORE, no battery in slot 2 (1021) |
 | S4 | 0x02 | 1 | FLOW CORE | `D221030C9DA7408A8C00E0BECBD0A0` | FLOW CORE, status version 1 with the bootloader version (10) |
+| S5 | 0x02 | 1 | FLOW CORE | `D22103129DA740CFFF80E0BECBD0A0` | FLOW CORE, firmware 1.8, calibration with non concordant strokes (state 4, stroke 8191) |
 | N1 | 0x03 | 0 | FLOW CORE | `D23001E24044B11C9C` | FLOW CORE with a paired NODE One probe, good radio link |
 | C0 | 0x04 | 0 | FLOW CORE | `D24041062F693AA79955140C85A0000D053D00140000` | FLOW CORE, older firmware, sent at start-up |
 | C1 | 0x04 | 1 | FLOW PRO | `D64121062F693AA79905AA28190B40001A0A7A00280072` | FLOW PRO, after an application downlink (FCnt 57) |
@@ -621,6 +622,51 @@ Payload (hex): `D221030C9DA7408A8C00E0BECBD0A0`
         "value": 5400,
         "unit": "µm"
       },
+      "timeActivation": {
+        "value": 7,
+        "unit": "month"
+      },
+      "productDate": "29/09/2026 08:30",
+      "isD2Dactive": 1,
+      "bootloaderVersion": 10
+    }
+  }
+}
+```
+
+### S5 — Product status — FLOW CORE, firmware 1.8, calibration with non concordant strokes (state 4, stroke 8191)
+
+Payload (hex): `D22103129DA740CFFF80E0BECBD0A0`
+
+```json
+{
+  "type": "uplink",
+  "description": "S5 — Product status — FLOW CORE, firmware 1.8, calibration with non concordant strokes (state 4, stroke 8191)",
+  "input": {
+    "bytes": [210, 33, 3, 18, 157, 167, 64, 207, 255, 128, 224, 190, 203, 208, 160],
+    "fPort": 56,
+    "recvTime": "2026-10-20T10:00:00.000+02:00"
+  },
+  "output": {
+    "data": {
+      "typeOfProduct": "FLOW CORE",
+      "typeOfMessage": "Product Status",
+      "versionOfMessage": 1,
+      "hardwareVersion": 3,
+      "softwareVersion": 18,
+      "batteryVoltageSlot1": {
+        "value": 3150,
+        "unit": "mV"
+      },
+      "batteryVoltageSlot2": {
+        "value": 3140,
+        "unit": "mV"
+      },
+      "batteryLevel": "high",
+      "statusProduct": "ok",
+      "statusAntiTear": "detected",
+      "statusMotorCalibration": "non concordant strokes",
+      "motorStrokeDistance": "Error",
       "timeActivation": {
         "value": 7,
         "unit": "month"

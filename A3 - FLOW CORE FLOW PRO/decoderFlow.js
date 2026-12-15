@@ -1,7 +1,12 @@
 /* 
 * Payload Decoder LoRa Alliance for FLOW CORE & FLOW PRO
 * Copyright 2026 Nexelec
-* Version : 1.1.0
+* Version : 1.2.0
+*
+* Changes in 1.2.0 (firmware 1.8):
+* - product status: statusMotorCalibration value 4 = "non concordant strokes" (calibration
+*   sequence failed with at least two successful strokes that do not match; the valve stays
+*   calibrated on the longest one, error F1 shown). Values 5 to 7 remain reserved.
 *
 * Changes in 1.1.0 (technical guide D1183C, draft of October 2026):
 * - product status version 1: new field bootloaderVersion (bits 108-115)
@@ -157,6 +162,7 @@ function decodeUplink(input) {
         if (octetSource == 1) { return "calibration failure" }
         if (octetSource == 2) { return "calibration not done, product not on the base" }
         if (octetSource == 3) { return "calibration erase, product remove from the base" }
+        if (octetSource == 4) { return "non concordant strokes" }
     }
 
     function motorDistance(octetMotor) {
