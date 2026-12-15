@@ -309,6 +309,45 @@
   },
   {
     "type": "uplink",
+    "description": "P9 — Periodic v2 — FLOW CORE, network lost: offline mode applied the offline setpoint (source 6)",
+    "input": {
+      "bytes": [210, 18, 128, 106, 32, 60, 153, 36, 100],
+      "fPort": 56,
+      "recvTime": "2026-12-15T10:00:00.000+01:00"
+    },
+    "output": {
+      "data": {
+        "typeOfProduct": "FLOW CORE",
+        "typeOfMessage": "Periodic",
+        "versionOfMessage": 2,
+        "temperature": {
+          "value": 21.3,
+          "unit": "°C"
+        },
+        "regulationTemperature": {
+          "value": 21,
+          "unit": "°C"
+        },
+        "sourceRegulationTemperature": "internal",
+        "internalTemperature": {
+          "value": 21.5,
+          "unit": "°C"
+        },
+        "sourceTemperatureSetPointChange": "offline mode",
+        "motorDistance": {
+          "value": 2450,
+          "unit": "µm"
+        },
+        "valveOpeningPercentage": {
+          "value": 35,
+          "unit": "%"
+        },
+        "regulationMode": "confort"
+      }
+    }
+  },
+  {
+    "type": "uplink",
     "description": "S1 — Product status — FLOW CORE, batteries OK, head on its base, calibrated, NODE One paired",
     "input": {
       "bytes": [210, 32, 3, 12, 157, 167, 64, 138, 140, 0, 224, 190, 203, 208],
@@ -467,17 +506,17 @@
   },
   {
     "type": "uplink",
-    "description": "S5 — Product status — FLOW CORE, firmware 1.8, calibration with non concordant strokes (state 4, stroke 8191)",
+    "description": "S5 — Product status — FLOW CORE, status version 2 (firmware 1.8), calibration with non concordant strokes (state 4, stroke 8191)",
     "input": {
-      "bytes": [210, 33, 3, 18, 157, 167, 64, 207, 255, 128, 224, 190, 203, 208, 160],
+      "bytes": [210, 34, 3, 18, 157, 167, 64, 207, 255, 128, 224, 190, 203, 208, 160],
       "fPort": 56,
-      "recvTime": "2026-10-20T10:00:00.000+02:00"
+      "recvTime": "2026-12-15T10:00:00.000+01:00"
     },
     "output": {
       "data": {
         "typeOfProduct": "FLOW CORE",
         "typeOfMessage": "Product Status",
-        "versionOfMessage": 1,
+        "versionOfMessage": 2,
         "hardwareVersion": 3,
         "softwareVersion": 18,
         "batteryVoltageSlot1": {
@@ -1072,6 +1111,132 @@
         "enableFuota": "off",
         "setpointDisplayOrientation": "vertical",
         "isFuotaPending": "true"
+      }
+    }
+  },
+  {
+    "type": "uplink",
+    "description": "C5 — Configuration v4 — FLOW PRO, start-up, automatic offline mode on, offline setpoint 19.5 °C",
+    "input": {
+      "bytes": [214, 68, 33, 6, 47, 105, 58, 167, 153, 5, 170, 40, 25, 11, 64, 0, 26, 10, 122, 0, 40, 0, 1, 60, 1, 103],
+      "fPort": 56,
+      "recvTime": "2026-12-15T10:00:00.000+01:00"
+    },
+    "output": {
+      "data": {
+        "typeOfProduct": "FLOW PRO",
+        "typeOfMessage": "Product Configuration",
+        "versionOfMessage": 4,
+        "sourceReconfiguration": "downlink",
+        "statusReconfiguration": "total success",
+        "periodPeriodicTransmissionRegulationOn": {
+          "value": 10,
+          "unit": "min"
+        },
+        "periodPeriodicTransmissionRegulationOff": {
+          "value": 60,
+          "unit": "min"
+        },
+        "enableChildLock": "off",
+        "childLockOfflineBehavior": "unchanged when offline",
+        "enableRegulation": "on",
+        "minimumRegulationTemperature": {
+          "value": 15,
+          "unit": "°C"
+        },
+        "maximumRegulationTemperature": {
+          "value": 26,
+          "unit": "°C"
+        },
+        "enableFrostProtect": "on",
+        "frostProtectActivationThreshold": {
+          "value": 7,
+          "unit": "°C"
+        },
+        "enableOpenWindowDetection": "on",
+        "openWindowDetectionTemperatureDrop": {
+          "value": 1,
+          "unit": "°C/min"
+        },
+        "openWindowDetectionPauseDuration": {
+          "value": 30,
+          "unit": "min"
+        },
+        "temperatureInternalOffset": {
+          "value": 0,
+          "unit": "°C"
+        },
+        "regulationTolerance": {
+          "value": 0.5,
+          "unit": "°C/min"
+        },
+        "temperatureModeConfort": {
+          "value": 21,
+          "unit": "°C"
+        },
+        "temperatureModeEco": {
+          "value": 17,
+          "unit": "°C"
+        },
+        "temperatureModeAbsent": {
+          "value": 16,
+          "unit": "°C"
+        },
+        "lowBatteryValveOpeningPercent": {
+          "value": 50,
+          "unit": "%"
+        },
+        "protocolAndRegion": "LR-EU868",
+        "timeZone": "UTC +1",
+        "isJoinPending": "false",
+        "enableNfcDiscover": "off",
+        "kp": 0,
+        "ki": 0,
+        "enableHeatingPeriod": "on",
+        "heatingStartMonth": {
+          "value": 10,
+          "unit": "month"
+        },
+        "heatingStartDay": {
+          "value": 1,
+          "unit": "day"
+        },
+        "heatingEndMonth": {
+          "value": 4,
+          "unit": "month"
+        },
+        "heatingEndDay": {
+          "value": 30,
+          "unit": "day"
+        },
+        "enablePlanningMode": "on",
+        "dailyPlanning": {
+          "monday": "profil 1",
+          "tuesday": "profil 1",
+          "wednesday": "profil 1",
+          "thursday": "profil 1",
+          "friday": "profil 1",
+          "saturday": "profil 2",
+          "sunday": "profil 2"
+        },
+        "downlinkFcnt": 0,
+        "enableBoost": "on",
+        "boostActivationDuration": {
+          "value": 30,
+          "unit": "min"
+        },
+        "valveOpeningPercentControlDisabled": {
+          "value": 0,
+          "unit": "%"
+        },
+        "enableFuota": "off",
+        "setpointDisplayOrientation": "vertical",
+        "isFuotaPending": "false",
+        "enableOfflineMode": "on",
+        "offlineTemperature": {
+          "value": 19.5,
+          "unit": "°C"
+        }
       }
     }
   },

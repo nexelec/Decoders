@@ -29,17 +29,19 @@ All frames use **FPort 56**. The machine-readable list is [`examples.json`](exam
 | P6 | 0x01 | 1 | FLOW CORE | `D211FFE83FF0000000` | FLOW CORE, temperature sensor error (1023), regulation off |
 | P7 | 0x01 | 0 | FLOW CORE | `D2107D681F522EE150` | FLOW CORE, older firmware, normal regulation |
 | P8 | 0x01 | 0 | FLOW PRO | `D61071AA1C63000000` | FLOW PRO, older firmware, open window flag set |
+| P9 | 0x01 | 2 | FLOW CORE | `D212806A203C992464` | FLOW CORE, network lost: offline mode applied the offline setpoint (source 6) |
 | S1 | 0x02 | 0 | FLOW CORE | `D220030C9DA7408A8C00E0BECBD0` | FLOW CORE, batteries OK, head on its base, calibrated, NODE One paired |
 | S2 | 0x02 | 0 | FLOW PRO | `D620030C93A4C93A8C01C0E001A0` | FLOW PRO, low battery, head just removed from its base (calibration cleared) |
 | S3 | 0x02 | 0 | FLOW CORE | `D220030C9C3FD08A8C00402A7380` | FLOW CORE, no battery in slot 2 (1021) |
 | S4 | 0x02 | 1 | FLOW CORE | `D221030C9DA7408A8C00E0BECBD0A0` | FLOW CORE, status version 1 with the bootloader version (10) |
-| S5 | 0x02 | 1 | FLOW CORE | `D22103129DA740CFFF80E0BECBD0A0` | FLOW CORE, firmware 1.8, calibration with non concordant strokes (state 4, stroke 8191) |
+| S5 | 0x02 | 2 | FLOW CORE | `D22203129DA740CFFF80E0BECBD0A0` | FLOW CORE, status version 2 (firmware 1.8), calibration with non concordant strokes (state 4, stroke 8191) |
 | N1 | 0x03 | 0 | FLOW CORE | `D23001E24044B11C9C` | FLOW CORE with a paired NODE One probe, good radio link |
 | C0 | 0x04 | 0 | FLOW CORE | `D24041062F693AA79955140C85A0000D053D00140000` | FLOW CORE, older firmware, sent at start-up |
 | C1 | 0x04 | 1 | FLOW PRO | `D64121062F693AA79905AA28190B40001A0A7A00280072` | FLOW PRO, after an application downlink (FCnt 57) |
 | C2 | 0x04 | 2 | FLOW CORE | `D242A1062F693AA79905AA28190B40001A0A7A002800013C00` | FLOW CORE, weekly periodic resend, BOOST 30 min |
 | C3 | 0x04 | 3 | FLOW PRO | `D64341062F693AA79905AA28190B40001A0A7A002800013C01` | FLOW PRO, start-up, vertical setpoint display, FUOTA off |
 | C4 | 0x04 | 3 | FLOW PRO | `D64321062F693AA79905AA28190B40001A0A7A002800013C0180` | FLOW PRO, after downlink 0x9B: deferred FUOTA activation pending |
+| C5 | 0x04 | 4 | FLOW PRO | `D64421062F693AA79905AA28190B40001A0A7A002800013C0167` | FLOW PRO, start-up, automatic offline mode on, offline setpoint 19.5 °C |
 | D1 | 0x05 | 0 | FLOW CORE | `D25045555554AB555555552AAAAB50` | weekday: comfort 06:30-08:30 and 17:00-22:30, eco otherwise |
 | D2 | 0x06 | 0 | FLOW CORE | `D2604555555552AAAAAAAAAAAAAAD0` | weekend: comfort 08:00-23:00, eco otherwise |
 | D3 | 0x07 | 0 | FLOW CORE | `D27027FFFFFFFFFFFFFFFFFFFFFFF8` | extended absence all day |
@@ -446,6 +448,52 @@ Payload (hex): `D61071AA1C63000000`
 }
 ```
 
+### P9 — Periodic v2 — FLOW CORE, network lost: offline mode applied the offline setpoint (source 6)
+
+Payload (hex): `D212806A203C992464`
+
+```json
+{
+  "type": "uplink",
+  "description": "P9 — Periodic v2 — FLOW CORE, network lost: offline mode applied the offline setpoint (source 6)",
+  "input": {
+    "bytes": [210, 18, 128, 106, 32, 60, 153, 36, 100],
+    "fPort": 56,
+    "recvTime": "2026-12-15T10:00:00.000+01:00"
+  },
+  "output": {
+    "data": {
+      "typeOfProduct": "FLOW CORE",
+      "typeOfMessage": "Periodic",
+      "versionOfMessage": 2,
+      "temperature": {
+        "value": 21.3,
+        "unit": "°C"
+      },
+      "regulationTemperature": {
+        "value": 21,
+        "unit": "°C"
+      },
+      "sourceRegulationTemperature": "internal",
+      "internalTemperature": {
+        "value": 21.5,
+        "unit": "°C"
+      },
+      "sourceTemperatureSetPointChange": "offline mode",
+      "motorDistance": {
+        "value": 2450,
+        "unit": "µm"
+      },
+      "valveOpeningPercentage": {
+        "value": 35,
+        "unit": "%"
+      },
+      "regulationMode": "confort"
+    }
+  }
+}
+```
+
 ## Frame 0x02 — Product Status
 
 ### S1 — Product status — FLOW CORE, batteries OK, head on its base, calibrated, NODE One paired
@@ -634,24 +682,24 @@ Payload (hex): `D221030C9DA7408A8C00E0BECBD0A0`
 }
 ```
 
-### S5 — Product status — FLOW CORE, firmware 1.8, calibration with non concordant strokes (state 4, stroke 8191)
+### S5 — Product status — FLOW CORE, status version 2 (firmware 1.8), calibration with non concordant strokes (state 4, stroke 8191)
 
-Payload (hex): `D22103129DA740CFFF80E0BECBD0A0`
+Payload (hex): `D22203129DA740CFFF80E0BECBD0A0`
 
 ```json
 {
   "type": "uplink",
-  "description": "S5 — Product status — FLOW CORE, firmware 1.8, calibration with non concordant strokes (state 4, stroke 8191)",
+  "description": "S5 — Product status — FLOW CORE, status version 2 (firmware 1.8), calibration with non concordant strokes (state 4, stroke 8191)",
   "input": {
-    "bytes": [210, 33, 3, 18, 157, 167, 64, 207, 255, 128, 224, 190, 203, 208, 160],
+    "bytes": [210, 34, 3, 18, 157, 167, 64, 207, 255, 128, 224, 190, 203, 208, 160],
     "fPort": 56,
-    "recvTime": "2026-10-20T10:00:00.000+02:00"
+    "recvTime": "2026-12-15T10:00:00.000+01:00"
   },
   "output": {
     "data": {
       "typeOfProduct": "FLOW CORE",
       "typeOfMessage": "Product Status",
-      "versionOfMessage": 1,
+      "versionOfMessage": 2,
       "hardwareVersion": 3,
       "softwareVersion": 18,
       "batteryVoltageSlot1": {
@@ -1292,6 +1340,139 @@ Payload (hex): `D64321062F693AA79905AA28190B40001A0A7A002800013C0180`
       "enableFuota": "off",
       "setpointDisplayOrientation": "vertical",
       "isFuotaPending": "true"
+    }
+  }
+}
+```
+
+### C5 — Configuration v4 — FLOW PRO, start-up, automatic offline mode on, offline setpoint 19.5 °C
+
+Payload (hex): `D64421062F693AA79905AA28190B40001A0A7A002800013C0167`
+
+```json
+{
+  "type": "uplink",
+  "description": "C5 — Configuration v4 — FLOW PRO, start-up, automatic offline mode on, offline setpoint 19.5 °C",
+  "input": {
+    "bytes": [214, 68, 33, 6, 47, 105, 58, 167, 153, 5, 170, 40, 25, 11, 64, 0, 26, 10, 122, 0, 40, 0, 1, 60, 1, 103],
+    "fPort": 56,
+    "recvTime": "2026-12-15T10:00:00.000+01:00"
+  },
+  "output": {
+    "data": {
+      "typeOfProduct": "FLOW PRO",
+      "typeOfMessage": "Product Configuration",
+      "versionOfMessage": 4,
+      "sourceReconfiguration": "downlink",
+      "statusReconfiguration": "total success",
+      "periodPeriodicTransmissionRegulationOn": {
+        "value": 10,
+        "unit": "min"
+      },
+      "periodPeriodicTransmissionRegulationOff": {
+        "value": 60,
+        "unit": "min"
+      },
+      "enableChildLock": "off",
+      "childLockOfflineBehavior": "unchanged when offline",
+      "enableRegulation": "on",
+      "minimumRegulationTemperature": {
+        "value": 15,
+        "unit": "°C"
+      },
+      "maximumRegulationTemperature": {
+        "value": 26,
+        "unit": "°C"
+      },
+      "enableFrostProtect": "on",
+      "frostProtectActivationThreshold": {
+        "value": 7,
+        "unit": "°C"
+      },
+      "enableOpenWindowDetection": "on",
+      "openWindowDetectionTemperatureDrop": {
+        "value": 1,
+        "unit": "°C/min"
+      },
+      "openWindowDetectionPauseDuration": {
+        "value": 30,
+        "unit": "min"
+      },
+      "temperatureInternalOffset": {
+        "value": 0,
+        "unit": "°C"
+      },
+      "regulationTolerance": {
+        "value": 0.5,
+        "unit": "°C/min"
+      },
+      "temperatureModeConfort": {
+        "value": 21,
+        "unit": "°C"
+      },
+      "temperatureModeEco": {
+        "value": 17,
+        "unit": "°C"
+      },
+      "temperatureModeAbsent": {
+        "value": 16,
+        "unit": "°C"
+      },
+      "lowBatteryValveOpeningPercent": {
+        "value": 50,
+        "unit": "%"
+      },
+      "protocolAndRegion": "LR-EU868",
+      "timeZone": "UTC +1",
+      "isJoinPending": "false",
+      "enableNfcDiscover": "off",
+      "kp": 0,
+      "ki": 0,
+      "enableHeatingPeriod": "on",
+      "heatingStartMonth": {
+        "value": 10,
+        "unit": "month"
+      },
+      "heatingStartDay": {
+        "value": 1,
+        "unit": "day"
+      },
+      "heatingEndMonth": {
+        "value": 4,
+        "unit": "month"
+      },
+      "heatingEndDay": {
+        "value": 30,
+        "unit": "day"
+      },
+      "enablePlanningMode": "on",
+      "dailyPlanning": {
+        "monday": "profil 1",
+        "tuesday": "profil 1",
+        "wednesday": "profil 1",
+        "thursday": "profil 1",
+        "friday": "profil 1",
+        "saturday": "profil 2",
+        "sunday": "profil 2"
+      },
+      "downlinkFcnt": 0,
+      "enableBoost": "on",
+      "boostActivationDuration": {
+        "value": 30,
+        "unit": "min"
+      },
+      "valveOpeningPercentControlDisabled": {
+        "value": 0,
+        "unit": "%"
+      },
+      "enableFuota": "off",
+      "setpointDisplayOrientation": "vertical",
+      "isFuotaPending": "false",
+      "enableOfflineMode": "on",
+      "offlineTemperature": {
+        "value": 19.5,
+        "unit": "°C"
+      }
     }
   }
 }

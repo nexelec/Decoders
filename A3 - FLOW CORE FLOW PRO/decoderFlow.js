@@ -3,7 +3,12 @@
 * Copyright 2026 Nexelec
 * Version : 1.2.0
 *
-* Changes in 1.2.0 (firmware 1.8):
+* Changes in 1.2.0 (firmware 1.8, technical guide D1183D):
+* - periodic data version 2: same layout as version 1, sourceTemperatureSetPointChange
+*   value 6 = "offline mode"
+* - product configuration version 4: version 3 fields plus enableOfflineMode (bit 201)
+*   and offlineTemperature (bits 202-207)
+* - product status version 2: same layout as version 1
 * - product status: statusMotorCalibration value 4 = "non concordant strokes" (calibration
 *   sequence failed with at least two successful strokes that do not match; the valve stays
 *   calibrated on the longest one, error F1 shown). Values 5 to 7 remain reserved.
@@ -146,13 +151,14 @@ function decodeUplink(input) {
         if (octetSource == 3) { return "reserved" }
     }
 
-    function sourceTemperatureSetPointChange(octetSource) {
+    function sourceTemperatureSetPointChange(octetSource, octetVersionMessage) {
         if (octetSource == 0) { return "none" }
         if (octetSource == 1) { return "planning" }
         if (octetSource == 2) { return "scroll wheel" }
         if (octetSource == 3) { return "nfc" }
         if (octetSource == 4) { return "downlink" }
         if (octetSource == 5) { return "product time not up to date, degraded mode" }
+        if (octetSource == 6 && octetVersionMessage >= 2) { return "offline mode" }
         if (octetSource == 6 || octetSource == 7) { return "reserved" }
     
     }
@@ -305,7 +311,7 @@ function decodeUplink(input) {
                     "regulationTemperature": regulationTemperature(data_regulation_temperature),
                     "sourceRegulationTemperature": sourceRegulationTemperature(data_source_regulation_temperature),
                     "internalTemperature": temperature(data_internal_temperature),
-                    "sourceTemperatureSetPointChange": sourceTemperatureSetPointChange(data_source_temperature_set_point_change),
+                    "sourceTemperatureSetPointChange": sourceTemperatureSetPointChange(data_source_temperature_set_point_change, octetVersionMessage),
                     "isWindowOpenActive": trueFalse(data_open_window_detection),
                     "isFrostProtectActive": trueFalse(data_anti_freeze),
                     "motorDistance": motorDistance(data_motor_position),
@@ -313,6 +319,7 @@ function decodeUplink(input) {
                 };
                 break;
             case 1:
+            case 2:
                 data_temperature = (parseInt(stringHex.substring(4, 7), 16) >> 2) & 0x3FF;
                 data_regulation_temperature = (parseInt(stringHex.substring(6, 8), 16)) & 0x3F;
                 data_source_regulation_temperature = (parseInt(stringHex.substring(8, 9), 16) >> 2) & 0x3;
@@ -330,7 +337,7 @@ function decodeUplink(input) {
                     "regulationTemperature": regulationTemperature(data_regulation_temperature),
                     "sourceRegulationTemperature": sourceRegulationTemperature(data_source_regulation_temperature),
                     "internalTemperature": temperature(data_internal_temperature),
-                    "sourceTemperatureSetPointChange": sourceTemperatureSetPointChange(data_source_temperature_set_point_change),
+                    "sourceTemperatureSetPointChange": sourceTemperatureSetPointChange(data_source_temperature_set_point_change, octetVersionMessage),
                     "motorDistance": motorDistance(data_motor_position),
                     "valveOpeningPercentage": percentage(data_valve_opening_percentage),
                     "regulationMode": regulationMode(data_regulation_mode)
@@ -693,7 +700,7 @@ function decodeUplink(input) {
 
         }
 
-        if  (octetVersionMessage == 3){
+        if  (octetVersionMessage == 3 || octetVersionMessage == 4){
         
             let data_source_reconfig = (parseInt(stringHex.substring(4, 5), 16) >> 1) & 0x7;
             let data_status_reconfig = (parseInt(stringHex.substring(4, 6), 16) >> 3) & 0x3;
@@ -799,6 +806,12 @@ function decodeUplink(input) {
             // bit 200: deferred FUOTA activation pending (absent from the first version 3 frames, 25 bytes)
             if (stringHex.length >= 51) {
                 data["isFuotaPending"] = trueFalse((parseInt(stringHex.substring(50, 51), 16) >> 3) & 0x01);
+            }
+
+            // version 4: offline mode settings, bits 201-207
+            if (octetVersionMessage == 4) {
+                data["enableOfflineMode"] = onOff((parseInt(stringHex.substring(50, 51), 16) >> 2) & 0x01);
+                data["offlineTemperature"] = temperatureRegulation((parseInt(stringHex.substring(50, 52), 16)) & 0x3F);
             }
 
         }

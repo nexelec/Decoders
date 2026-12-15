@@ -21,8 +21,12 @@ Changes that alter the output of a decoder are marked **⚠ Output change** belo
 ## A3 — FLOW CORE / FLOW PRO
 
 ### `decoderFlow.js` 1.2.0 — 2026-12-15
+Technical guide D1183D, firmware 1.8.
+- New periodic data frame version 2: same layout as version 1; `sourceTemperatureSetPointChange` value 6 is decoded as `"offline mode"`. Version 2 frames were not decoded before (empty output).
+- New product configuration frame version 4: version 3 fields plus `enableOfflineMode` (bit 201) and `offlineTemperature` (bits 202–207). Version 4 frames were not decoded before (empty output).
+- Product status frame version 2: same layout as version 1, decoded as version 1.
 - Product status frame: `statusMotorCalibration` value 4 is decoded as `"non concordant strokes"` (firmware 1.8: the calibration sequence failed with at least two successful strokes that do not match; the valve stays calibrated on the longest one and error F1 is shown). `motorStrokeDistance` is then `"Error"` (8191). The value was not decoded before (field missing from the output). Values 5 to 7 remain reserved.
-- New example S5 (status v1, calibration state 4) in `examples.json` and `README-Examples_FLOW.md`.
+- New examples P9 (periodic v2, offline mode), S5 (status v2, calibration state 4) and C5 (configuration v4, offline mode) in `examples.json` and `README-Examples_FLOW.md`.
 
 ### Examples — 2026-10-20
 - `examples_FLOW.json` replaced by `examples.json` in the LoRa Alliance format (TS013-1.0.0 §6.2.1 "Payload Examples"): each entry is `{ "type": "uplink", "description", "input": { "bytes", "fPort", "recvTime" }, "output" }`, the payload given as a byte array and `output` being the exact `decodeUplink` result. Same 21 frames, no decoder change.
